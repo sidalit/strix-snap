@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+# Docker bind-mounts cloned repositories from TMPDIR by their host path.
+mkdir -p "$TMPDIR"
+exec "$SNAP/bin/strix" "$@"

@@ -1,0 +1,123 @@
+name: strix
+base: core26
+version: '1.7.1'
+title: Strix
+icon: snap/gui/strix.png
+summary: Autonomous AI agents that find and validate vulnerabilities in your apps
+description: |
+  Strix runs AI agents that test web applications, APIs, Git repositories
+  and local code for security vulnerabilities. The agents work in a Docker
+  sandbox with a browser, an HTTP proxy and penetration testing tools,
+  confirm each finding with a proof of concept and write a report.
+
+  **Examples**
+
+     strix --target ./my-app
+     strix --target https://github.com/org/repo
+     strix -n --target https://my-app.example.com
+     strix view
+
+  **Requirements**
+
+  Local scans need a running Docker Engine and a language model API key.
+  Allow Strix to use Docker with:
+
+     sudo snap connect strix:docker
+
+  **File access**
+
+  Strix can scan projects in your home directory. To also use USB drives
+  and other removable media (/media, /mnt), run:
+
+     sudo snap connect strix:removable-media
+license: Apache-2.0
+grade: stable
+confinement: strict
+website: https://strix.ai
+source-code:
+  - https://github.com/usestrix/strix
+  - https://github.com/sidalit/strix-snap
+issues:
+  - https://github.com/usestrix/strix/issues
+  - https://github.com/sidalit/strix-snap/issues
+contact: https://github.com/sidalit/strix-snap/issues
+
+platforms:
+  amd64:
+  arm64:
+
+apps:
+  strix:
+    command: bin/strix-launch
+    completer: share/bash-completion/completions/strix
+    environment:
+      TMPDIR: $SNAP_USER_COMMON/tmp
+      STRIX_NO_UPDATE_CHECK: '1'
+      GIT_CONFIG_NOSYSTEM: '1'
+      GIT_EXEC_PATH: $SNAP/usr/lib/git-core
+      XDG_CONFIG_HOME: $SNAP_USER_DATA/.config
+      XDG_DATA_HOME: $SNAP_USER_DATA/.local/share
+      XDG_STATE_HOME: $SNAP_USER_DATA/.local/state
+      XDG_CACHE_HOME: $SNAP_USER_COMMON/.cache
+    plugs:
+      - home
+      - removable-media
+      - network
+      - network-bind
+      - docker
+      - desktop
+
+parts:
+  strix:
+    plugin: uv
+    source: https://github.com/usestrix/strix.git
+    source-tag: v$SNAPCRAFT_PROJECT_VERSION
+    source-depth: 1
+    build-snaps:
+      - astral-uv
+      - go/1.27/stable
+    build-environment:
+      - GOTOOLCHAIN: local
+    stage-packages:
+      - python3-venv
+    override-pull: |
+      craftctl default
+      patch -p1 < "$CRAFT_PROJECT_DIR/snap/patches/skip-docker-cli-check.patch"
+    override-build: |
+      craftctl default
+      # uv links bin/python to the staged interpreter's build path.
+      ln -sf python3 "$CRAFT_PART_INSTALL/bin/python"
+      completion="$CRAFT_PART_INSTALL/share/bash-completion/completions/strix"
+      mkdir -p "$(dirname "$completion")"
+      "$CRAFT_PART_INSTALL/bin/strix" completions bash > "$completion"
+      install -Dm644 LICENSE "$CRAFT_PART_INSTALL/share/doc/strix/LICENSE"
+
+  git:
+    plugin: nil
+    stage-slices:
+      - git_bins
+      - git_http-support
+    # core26 already provides the other libraries of this closure.
+    stage:
+      - usr/bin/git
+      - usr/lib/git-core
+      - usr/lib/*/libcurl-gnutls.so.*
+      - usr/lib/*/liblber.so.2*
+      - usr/lib/*/libldap.so.2*
+      - usr/lib/*/libnghttp2.so.14*
+      - usr/lib/*/libpsl.so.5*
+      - usr/lib/*/librtmp.so.1
+      - usr/lib/*/libsasl2.so.2*
+      - usr/lib/*/libssh2.so.1*
+      - usr/share/doc/git/copyright
+      - usr/share/doc/libcurl3t64-gnutls/copyright
+      - usr/share/doc/libldap2/copyright
+      - usr/share/doc/libnghttp2-14/copyright
+      - usr/share/doc/libpsl5t64/copyright
+      - usr/share/doc/librtmp1/copyright
+      - usr/share/doc/libsasl2-2/copyright
+      - usr/share/doc/libssh2-1t64/copyright
+
+  launcher:
+    plugin: dump
+    source: snap/local

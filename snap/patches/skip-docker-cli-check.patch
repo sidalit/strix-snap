@@ -1,0 +1,10 @@
+--- a/strix/interface/main.py
++++ b/strix/interface/main.py
+@@ -483,7 +483,6 @@
+     if args.resume_picker:
+         _pick_run_to_resume(args)
+ 
+-    check_docker_installed()
+     pull_docker_image()
+     validate_environment()
+ 
