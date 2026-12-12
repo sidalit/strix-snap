@@ -1,6 +1,6 @@
 name: strix
 base: core26
-version: '1.7.1'
+version: '1.8.1'
 title: Strix
 icon: snap/gui/strix.png
 summary: Autonomous AI agents that find and validate vulnerabilities in your apps
