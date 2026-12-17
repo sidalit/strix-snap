@@ -33,7 +33,7 @@ description: |
 license: Apache-2.0
 grade: stable
 confinement: strict
-website: https://strix.ai
+website: https://www.strix.ai
 source-code:
   - https://github.com/usestrix/strix
   - https://github.com/sidalit/strix-snap
