@@ -5,31 +5,36 @@ title: Strix
 icon: snap/gui/strix.png
 summary: Autonomous AI agents that find and validate vulnerabilities in your apps
 description: |
-  Strix runs AI agents that test web applications, APIs, Git repositories
-  and local code for security vulnerabilities. The agents work in a Docker
-  sandbox with a browser, an HTTP proxy and penetration testing tools,
-  confirm each finding with a proof of concept and write a report.
+  Strix runs AI agents that test web applications, APIs, Git repositories and
+  local code for security vulnerabilities. The agents work in a Docker sandbox
+  with a browser, an HTTP proxy and penetration testing tools, confirm each
+  finding with a proof of concept and write a report.
 
-  **Examples**
+  **Requirements**
+
+  Local scans need a running Docker Engine, installed separately, and an API
+  key for a language model.
+
+  **Getting started**
+
+  Connect Docker as shown below, then scan a folder, a repository or a website
+  that you are allowed to test:
 
      strix --target ./my-app
      strix --target https://github.com/org/repo
      strix -n --target https://my-app.example.com
      strix view
 
-  **Requirements**
+  **Settings**
 
-  Local scans need a running Docker Engine and a language model API key.
-  Allow Strix to use Docker with:
+  Settings are stored in ~/snap/strix/current/.strix. Results are saved in
+  strix_runs, in the folder where you start Strix.
+
+  **Access**
+
+  Strix can scan projects in your home directory. To let it use Docker, run:
 
      sudo snap connect strix:docker
-
-  **File access**
-
-  Strix can scan projects in your home directory. To also use USB drives
-  and other removable media (/media, /mnt), run:
-
-     sudo snap connect strix:removable-media
 license: Apache-2.0
 grade: stable
 confinement: strict
